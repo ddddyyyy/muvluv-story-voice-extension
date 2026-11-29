@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches manifest version
+        run: |
+          MANIFEST_VERSION=$(node -p "require('./manifest.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "tag=${TAG_VERSION} manifest=${MANIFEST_VERSION}"
+          if [ "$TAG_VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "::error::Tag v${TAG_VERSION} does not match manifest.json version ${MANIFEST_VERSION}"
+            exit 1
+          fi
+
+      - name: Run tests
+        run: node --test tests/extension.test.cjs
+
+      - name: Pack extension zip
+        run: |
+          mkdir -p dist
+          zip -r "dist/muvluv-story-voice-extension-v${GITHUB_REF_NAME#v}.zip" \
+            manifest.json \
+            bridge.js \
+            page-controls.js \
+            tab-audio.js \
+            voice-continuation.js \
+            popup.html \
+            popup.js
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
