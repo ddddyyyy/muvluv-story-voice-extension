@@ -2,12 +2,12 @@
 
 [简体中文](README.md)
 
-A desktop Chrome extension for Muv-Luv Girls Garden (マブラヴ ガールズガーデン / Muv-Luv 少女庭园), compatible with the [FANZA browser version](https://play.games.dmm.co.jp/game/muvluv_ggx_538269).
+A desktop Chrome extension for the browser version of Muv-Luv Girls Garden (マブラヴ ガールズガーデン / Muv-Luv 少女庭园).
 
 - **Keep story dialogue playing.** When you advance to an unvoiced line, the previous voice line keeps playing. It stops when the next voice line starts or when you leave or skip the scene. This feature is enabled by default, and Chrome saves your preference locally.
 - **Mute the game tab.** Click once to mute the current game tab and again to unmute it. Your in-game volume settings are preserved.
 
-Both controls are available in the bottom-right corner of the game page and in the extension popup. Unrecognized audio also stops the previous voice line to prevent overlap.
+You can toggle voice continuation in the extension popup. The bottom-right game controls and the popup's mute switch depend on the game page you open. Unrecognized audio also stops the previous voice line to prevent overlap.
 
 ## Installation
 
