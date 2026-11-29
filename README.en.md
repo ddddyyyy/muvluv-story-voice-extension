@@ -11,10 +11,22 @@ You can toggle voice continuation in the extension popup. The bottom-right game 
 
 ## Installation
 
+Option 1: Download the packaged extension (recommended)
+
+1. Open [GitHub Releases](https://github.com/ddddyyyy/muvluv-story-voice-extension/releases) and download the latest `muvluv-story-voice-extension-vX.Y.Z.zip`, then extract it. This archive is built automatically by GitHub Actions whenever a version tag is pushed.
+2. Open `chrome://extensions` in Chrome, enable **Developer mode**, and select **Load unpacked**. Choose the extracted folder containing `manifest.json`.
+
+Option 2: Use the source code
+
 1. Clone this repository, or select **Code** → **Download ZIP** on GitHub and extract the archive.
-2. Open `chrome://extensions` in Chrome, enable **Developer mode**, and select **Load unpacked**. Choose the folder containing `manifest.json`.
-3. Open or refresh the game page. After updating the extension, reload it from `chrome://extensions` and refresh the game page.
+2. As above, load the folder containing `manifest.json`.
+
+Then open or refresh the game page. After updating the extension, reload it from `chrome://extensions` and refresh the game page.
 
 ## Tests
 
 Run `node --test tests/extension.test.cjs` from the repository root.
+
+## Releases
+
+Push a `v*` tag (e.g. `v0.4.8`, matching the `version` field in `manifest.json`) to automatically run tests, package the extension, and publish it to [GitHub Releases](https://github.com/ddddyyyy/muvluv-story-voice-extension/releases). See `.github/workflows/release.yml` for the workflow.
