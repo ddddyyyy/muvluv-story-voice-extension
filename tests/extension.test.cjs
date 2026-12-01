@@ -85,106 +85,122 @@ test("restores a disabled preference and applies later changes", async () => {
   assert.deepEqual(settings, [false, true]);
 });
 
-test("hands off continued dialogue before new audio starts even without a volume callback", () => {
-  const advance = [
-    "wasm[319375]:0x685df40", "wasm[319505]:0x686dde6", "wasm[342551]:0x74929e9",
-    "wasm[40604]:0xfbe581", "wasm[167436]:0x3d1a297", "wasm[115371]:0x291c2b3",
-    "wasm[128189]:0x2f6f92a", "wasm[168576]:0x3dd3a0a",
-  ];
-  const shared = ["wasm[167427]:0x3d16bcd", "wasm[70186]:0x189967b"];
-  const sharedAdvance = [
-    ...advance.slice(0, 4), "wasm[167430]:0x3d17987", "wasm[115371]:0x291bf48", ...advance.slice(6),
-  ];
-  let frames = [];
-  const { AudioBufferSourceNode, GainNode, AudioDestinationNode, instantiateUnity, setContinuation } =
-    load({ framesForImport: () => frames });
-  const created = [];
-  const originals = new Map();
-  const clipIds = new Map([[34283, 1], [7144, 2], [778147, 3], [130000, 4]]);
-  const durations = new Map([[1, 2.02010416666667], [2, 0.301833333333], [3, 47.0668125], [4, 7.6]]);
-  const context = {
-    currentTime: 1,
-    destination: new AudioDestinationNode(),
-    createBufferSource() {
-      const source = new AudioBufferSourceNode();
-      source.context = this;
-      created.push(source);
-      return source;
-    },
-    createGain() {
-      return Object.assign(new GainNode(), { gain: { value: 0.1 } });
-    },
-  };
-  const { env } = instantiateUnity({ env: {
-    JS_Sound_Load: (_ptr, length) => clipIds.get(length),
-    JS_Sound_SetVolume() {},
-    StartSampling(channelId) {
-      originals.get(channelId).connect(new (class AnalyserNode extends GainNode {})());
-    },
-    JS_Sound_Play(clipId, channelId) {
-      const source = context.createBufferSource();
-      source.buffer = { duration: durations.get(clipId) };
-      const gain = context.createGain();
-      source.connect(gain);
-      gain.connect(context.destination);
-      originals.set(channelId, source);
-      source.start(context.currentTime, 0);
-    },
-    JS_Sound_Stop(channelId) {
-      originals.get(channelId).stop();
-      originals.get(channelId).disconnect();
-    },
-  } });
+const dispatchFrames = ["wasm[319375]:0x685df40", "wasm[319505]:0x686dde6", "wasm[342551]:0x74929e9"];
+const buildPaths = {
+  64: {
+    sharedAdvance: ["wasm[40604]:0xfbe581", "wasm[167430]:0x3d17987", "wasm[115371]:0x291bf48",
+      "wasm[128189]:0x2f6f92a", "wasm[168576]:0x3dd3a0a"],
+    voiceAdvance: ["wasm[40604]:0xfbe581", "wasm[167436]:0x3d1a297", "wasm[115371]:0x291c2b3",
+      "wasm[128189]:0x2f6f92a", "wasm[168576]:0x3dd3a0a"],
+    musicPlay: ["wasm[167422]:0x3d15e7f", "wasm[70173]:0x1898e41"],
+  },
+  65: {
+    sharedAdvance: ["wasm[32248]:0xb6b8e9", "wasm[140706]:0x34e9a0c", "wasm[126515]:0x2d695c4",
+      "wasm[130981]:0x2f7b379", "wasm[126444]:0x2d6249e"],
+    voiceAdvance: ["wasm[32248]:0xb6b8e9", "wasm[140712]:0x34ec31a", "wasm[126515]:0x2d6992f",
+      "wasm[130981]:0x2f7b379", "wasm[126444]:0x2d6249e"],
+    musicPlay: ["wasm[140698]:0x34e7f07", "wasm[62141]:0x13a2cca"],
+  },
+};
 
-  env.JS_Sound_Load(0, 34283, 1, 0);
-  frames = shared;
-  env.JS_Sound_Play(1, 4);
-  const original = originals.get(4);
-  original.connect(new (class AnalyserNode extends GainNode {})());
-  original.playbackRate.value = 1.25;
-  original.estimatePlaybackPosition = () => 1.125;
-  context.currentTime = 2;
-  frames = sharedAdvance;
-  env.JS_Sound_Stop(4, 0);
-  const continued = created.at(-1);
-  assert.deepEqual(continued.startedWith, [0, 1.125]);
-  assert.equal(continued.playbackRate.value, 1.25);
-  assert.equal(continued.stoppedWith, undefined);
+for (const [build, { sharedAdvance, voiceAdvance, musicPlay }] of Object.entries(buildPaths)) {
+  test(`continues, hands off, and clears dialogue on build ${build}`, () => {
+    let frames = [];
+    const { AudioBufferSourceNode, GainNode, AudioDestinationNode, instantiateUnity, setContinuation } =
+      load({ framesForImport: () => frames });
+    const created = [];
+    const originals = new Map();
+    const clipIds = new Map([[34283, 1], [7144, 2], [778147, 3], [130000, 4]]);
+    const durations = new Map([[1, 2.02010416666667], [2, 0.301833333333], [3, 47.0668125], [4, 7.6]]);
+    const context = {
+      currentTime: 1,
+      destination: new AudioDestinationNode(),
+      createBufferSource() {
+        const source = new AudioBufferSourceNode();
+        source.context = this;
+        created.push(source);
+        return source;
+      },
+      createGain() {
+        return Object.assign(new GainNode(), { gain: { value: 0.1 } });
+      },
+    };
+    const { env } = instantiateUnity({ env: {
+      JS_Sound_Load: (_ptr, length) => clipIds.get(length),
+      JS_Sound_SetVolume() {},
+      StartSampling(channelId) {
+        originals.get(channelId).connect(new (class AnalyserNode extends GainNode {})());
+      },
+      JS_Sound_Play(clipId, channelId) {
+        const source = context.createBufferSource();
+        source.buffer = { duration: durations.get(clipId) };
+        const gain = context.createGain();
+        source.connect(gain);
+        gain.connect(context.destination);
+        originals.set(channelId, source);
+        source.start(context.currentTime, 0);
+      },
+      JS_Sound_Stop(channelId) {
+        originals.get(channelId).stop();
+        originals.get(channelId).disconnect();
+      },
+    } });
 
-  frames = shared;
-  env.JS_Sound_Load(0, 7144, 1, 8);
-  env.JS_Sound_Play(2, 4);
-  assert.equal(continued.stoppedWith, undefined);
+    env.JS_Sound_Load(0, 34283, 1, 0);
+    frames = [];
+    env.JS_Sound_Play(1, 4);
+    const original = originals.get(4);
+    original.connect(new (class AnalyserNode extends GainNode {})());
+    original.playbackRate.value = 1.25;
+    original.estimatePlaybackPosition = () => 1.125;
+    context.currentTime = 2;
+    frames = [...dispatchFrames, ...sharedAdvance];
+    env.JS_Sound_Stop(4, 0);
+    const continued = created.at(-1);
+    assert.deepEqual(continued.startedWith, [0, 1.125]);
+    assert.equal(continued.playbackRate.value, 1.25);
+    assert.equal(continued.stoppedWith, undefined);
 
-  env.JS_Sound_Load(0, 778147, 1, 0);
-  env.JS_Sound_Play(3, 4);
-  assert.equal(continued.stoppedWith, undefined);
+    frames = [];
+    env.JS_Sound_Load(0, 7144, 1, 8);
+    env.JS_Sound_Play(2, 4);
+    assert.equal(continued.stoppedWith, undefined);
 
-  env.JS_Sound_Load(0, 130000, 1, 0);
-  env.JS_Sound_Play(4, 4);
-  assert.deepEqual(continued.stoppedWith, []);
-  env.StartSampling(4);
-  context.currentTime = 3;
-  frames = sharedAdvance;
-  env.JS_Sound_Stop(4, 0);
-  assert.deepEqual(created.at(-1).startedWith, [0, 1]);
-  const lastContinuation = created.at(-1);
-  assert.equal(lastContinuation.stoppedWith, undefined);
-  setContinuation(false);
-  assert.deepEqual(lastContinuation.stoppedWith, []);
-  setContinuation(true);
+    env.JS_Sound_Load(0, 778147, 1, 0);
+    env.JS_Sound_Play(3, 4);
+    assert.equal(continued.stoppedWith, undefined);
 
-  frames = [];
-  env.JS_Sound_Play(1, 4);
-  context.currentTime = 4;
-  frames = sharedAdvance;
-  env.JS_Sound_Stop(4, 0);
-  const skipped = created.at(-1);
-  assert.deepEqual(skipped.startedWith, [0, 1]);
-  frames = [];
-  env.JS_Sound_Stop(4, 0);
-  assert.deepEqual(skipped.stoppedWith, []);
-});
+    frames = musicPlay;
+    env.JS_Sound_Play(4, 4);
+    assert.equal(continued.stoppedWith, undefined);
+    frames = [];
+
+    env.JS_Sound_Load(0, 130000, 1, 0);
+    env.JS_Sound_Play(4, 4);
+    assert.deepEqual(continued.stoppedWith, []);
+    env.StartSampling(4);
+    context.currentTime = 3;
+    frames = [...dispatchFrames, ...sharedAdvance];
+    env.JS_Sound_Stop(4, 0);
+    assert.deepEqual(created.at(-1).startedWith, [0, 1]);
+    const lastContinuation = created.at(-1);
+    assert.equal(lastContinuation.stoppedWith, undefined);
+    setContinuation(false);
+    assert.deepEqual(lastContinuation.stoppedWith, []);
+    setContinuation(true);
+
+    frames = [];
+    env.JS_Sound_Play(4, 4);
+    context.currentTime = 4;
+    frames = [...dispatchFrames, ...voiceAdvance];
+    env.JS_Sound_Stop(4, 0);
+    const skipped = created.at(-1);
+    assert.deepEqual(skipped.startedWith, [0, 1]);
+    frames = [];
+    env.JS_Sound_Stop(4, 0);
+    assert.deepEqual(skipped.stoppedWith, []);
+  });
+}
 
 test("manifest references existing files and injects voice continuation into the main world early", () => {
   const manifest = JSON.parse(read("manifest.json"));

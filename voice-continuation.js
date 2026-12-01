@@ -81,15 +81,41 @@
       .map((match) => `wasm[${match[1]}]:${match[2]}`);
   }
 
-  // Addresses match the FANZA X build verified in the episode 2 and 3 samples.
-  const voiceStop = "wasm[167436]:0x3d1a297";
+  const audioPaths = [
+    // FANZA X build 64, verified with episode 2 and 3 samples.
+    {
+      dispatch: "wasm[40604]:0xfbe581",
+      sharedStop: "wasm[167430]:0x3d17987",
+      voiceStop: "wasm[167436]:0x3d1a297",
+      callers: ["wasm[115371]:0x291bf48", "wasm[115371]:0x291c2b3"],
+      parent: "wasm[128189]:0x2f6f92a",
+      grandparent: "wasm[168576]:0x3dd3a0a",
+      dialogueVolume: ["wasm[167432]:0x3d18583", "wasm[67733]:0x17efa16"],
+      musicPlay: ["wasm[167422]:0x3d15e7f", "wasm[70173]:0x1898e41"],
+    },
+    // FANZA X build 65, matched against the WebAssembly function bodies and call table.
+    {
+      dispatch: "wasm[32248]:0xb6b8e9",
+      sharedStop: "wasm[140706]:0x34e9a0c",
+      voiceStop: "wasm[140712]:0x34ec31a",
+      callers: ["wasm[126515]:0x2d695c4", "wasm[126515]:0x2d6992f"],
+      parent: "wasm[130981]:0x2f7b379",
+      grandparent: "wasm[126444]:0x2d6249e",
+      dialogueVolume: ["wasm[140708]:0x34ea606", "wasm[138597]:0x34307b1"],
+      musicPlay: ["wasm[140698]:0x34e7f07", "wasm[62141]:0x13a2cca"],
+    },
+  ];
 
-  function isLineAdvance(frames) {
-    const [, , , dispatch, manager, caller, parent, grandparent] = frames;
-    return dispatch === "wasm[40604]:0xfbe581"
-      && (manager === "wasm[167430]:0x3d17987" || manager === voiceStop)
-      && (caller === "wasm[115371]:0x291bf48" || caller === "wasm[115371]:0x291c2b3")
-      && parent === "wasm[128189]:0x2f6f92a" && grandparent === "wasm[168576]:0x3dd3a0a";
+  function lineAdvanceKind(frames) {
+    for (const path of audioPaths) {
+      const dispatch = frames.indexOf(path.dispatch);
+      if (dispatch < 0) continue;
+      const [, manager, caller, parent, grandparent] = frames.slice(dispatch, dispatch + 5);
+      if (!path.callers.includes(caller) || parent !== path.parent || grandparent !== path.grandparent) continue;
+      if (manager === path.voiceStop) return "voice";
+      if (manager === path.sharedStop) return "shared";
+    }
+    return null;
   }
 
   function knownClipKind(channel, source) {
@@ -114,7 +140,7 @@
         // The caller identifies dialogue. The requested gain value is irrelevant.
         if (channel?.playback && !channel.dialogue && performance.now() - channel.playback.observedAt < 100) {
           const frames = callSite(unityAudioVolume);
-          if (frames.includes("wasm[167432]:0x3d18583") && frames.includes("wasm[67733]:0x17efa16")) {
+          if (audioPaths.some((path) => path.dialogueVolume.every((frame) => frames.includes(frame)))) {
             channel.dialogue = true;
             clearContinuedVoice();
           }
@@ -133,7 +159,7 @@
         const frames = callSite(unityPlay);
         startingChannel = {
           clipLoad: clips.get(clipId),
-          music: frames.includes("wasm[167422]:0x3d15e7f") && frames.includes("wasm[70173]:0x1898e41"),
+          music: audioPaths.some((path) => path.musicPlay.every((frame) => frames.includes(frame))),
         };
         channels.set(channelId, startingChannel);
         return Reflect.apply(original, this, arguments);
@@ -149,11 +175,12 @@
       try {
         if (continueVoice) {
           const frames = callSite(unityStop);
-          if (isLineAdvance(frames)) {
+          const advance = lineAdvanceKind(frames);
+          if (advance) {
             const source = channel?.playback?.source.deref();
             const kind = knownClipKind(channel, source);
             if (delay === 0 && kind !== "effect" && kind !== "music"
-              && (kind === "dialogue" || channel?.dialogue || frames[4] === voiceStop)) {
+              && (kind === "dialogue" || channel?.dialogue || advance === "voice")) {
               continuePlaying(channel);
             }
           } else {
