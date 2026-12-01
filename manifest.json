@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MuvLuv 剧情语音助手",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "在少女花园网页上快捷切换剧情语音续播和整页静音。",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
