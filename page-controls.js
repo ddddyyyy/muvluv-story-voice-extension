@@ -22,7 +22,10 @@
       <button type="button" disabled aria-label="一键静音" title="切换此游戏标签页的声音">静音</button>
     </div>`;
   const [continuation, mute] = shadow.querySelectorAll("button");
-  document.body.append(host);
+  function showPageControls(enabled) {
+    if (!enabled) host.remove();
+    else if (!host.isConnected) document.body.append(host);
+  }
 
   function showContinuation(enabled) {
     continuation.setAttribute("aria-pressed", enabled);
@@ -38,9 +41,12 @@
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.continueVoice) showContinuation(changes.continueVoice.newValue !== false);
+    if (area !== "local") return;
+    if (changes.showPageControls) showPageControls(changes.showPageControls.newValue !== false);
+    if (changes.continueVoice) showContinuation(changes.continueVoice.newValue !== false);
   });
-  chrome.storage.local.get({ continueVoice: true }).then(({ continueVoice }) => {
+  chrome.storage.local.get({ continueVoice: true, showPageControls: true }).then(({ continueVoice, showPageControls: visible }) => {
+    showPageControls(visible !== false);
     showContinuation(continueVoice !== false);
     continuation.disabled = false;
   }).catch(() => { continuation.title = "无法读取续播设置，请刷新页面。"; });

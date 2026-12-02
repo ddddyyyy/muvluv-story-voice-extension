@@ -4,25 +4,32 @@ const elements = {
   continueVoice: document.getElementById("continueVoice"),
   mute: document.getElementById("mute"),
 };
-let storedContinuation = true;
-function showContinuation(enabled) {
-  storedContinuation = enabled;
-  elements.continueVoice.checked = enabled;
-}
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.continueVoice) showContinuation(changes.continueVoice.newValue !== false);
-});
-chrome.storage.local.get({ continueVoice: true }).then(({ continueVoice }) => {
-  showContinuation(continueVoice !== false);
-  elements.continueVoice.disabled = false;
-}).catch(() => {});
-elements.continueVoice.addEventListener("change", async () => {
-  try {
-    await chrome.storage.local.set({ continueVoice: elements.continueVoice.checked });
-  } catch {
-    showContinuation(storedContinuation);
+function bindPreference(key, checkbox) {
+  let saved = true;
+  function apply(value) {
+    saved = value !== false;
+    checkbox.checked = saved;
   }
-});
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes[key]) apply(changes[key].newValue);
+  });
+  chrome.storage.local.get({ [key]: true }).then(values => {
+    apply(values[key]);
+    checkbox.disabled = false;
+  }).catch(() => {});
+  checkbox.addEventListener("change", async () => {
+    checkbox.disabled = true;
+    try {
+      await chrome.storage.local.set({ [key]: checkbox.checked });
+    } catch {
+      checkbox.checked = saved;
+    } finally {
+      checkbox.disabled = false;
+    }
+  });
+}
+bindPreference("continueVoice", elements.continueVoice);
+bindPreference("showPageControls", document.getElementById("showPageControls"));
 let tabMuted = false;
 async function requestMute(muted) {
   elements.mute.disabled = true;
