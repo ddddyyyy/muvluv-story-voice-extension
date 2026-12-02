@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p dist
           zip -r "dist/muvluv-story-voice-extension-v${GITHUB_REF_NAME#v}.zip" \
+            academy.jpg \
             manifest.json \
             bridge.js \
             page-controls.js \

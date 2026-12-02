@@ -4,12 +4,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MuvLuv 剧情语音助手</title>
 <style>
-  body { width: 315px; margin: 14px; font: 14px system-ui, sans-serif; color-scheme: light dark; }
-  h1 { font-size: 16px; margin: 0 0 8px; }
-  label { display: block; margin: 6px 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 336px; padding: 17px 12px 14px; background: #e6f4ff;
+    font: 14px/1.4 system-ui, sans-serif; color: #344054; }
+  main { position: relative; padding: 14px; background: linear-gradient(145deg, white, #f6f8ff);
+    border: 1px solid #adb7d6; border-radius: 14px; box-shadow: 3px 4px #f795c7; }
+  main::before { content: ""; position: absolute; top: -9px; left: 17px; width: 66px; height: 9px;
+    background: #90e2ff; border-radius: 9px 9px 0 0; }
+  h1 { display: flex; gap: 7px; align-items: center; font-size: 22px; margin: 0 0 12px;
+    padding-bottom: 10px; border-bottom: 3px dotted #a7b9db; color: #007cca; }
+  h1 img { margin-left: auto; width: 108px; height: 42px; object-fit: cover;
+    clip-path: polygon(18% 0,100% 0,100% 100%,0 100%); }
+  label { display: flex; justify-content: space-between; align-items: center; padding: 10px;
+    margin-top: 7px; border: 1px solid #bec8df; border-radius: 8px; background: white;
+    font-weight: 600; cursor: pointer; }
+  input { appearance: none; width: 34px; height: 20px; margin: 0; padding: 2px;
+    border: 1px solid transparent; border-radius: 12px; background: #818b9d; cursor: inherit; }
+  input::before { content: ""; display: block; width: 14px; height: 14px;
+    border-radius: 50%; background: white; }
+  input:checked { background: #007cca; }
+  input:checked::before { transform: translateX(14px); }
+  input:focus-visible { outline: 2px solid #07518b; outline-offset: 3px; }
+  input:disabled { opacity: .55; }
+  @media (forced-colors: active) { input { appearance: auto; } input::before { display: none; } }
 </style>
-<h1>游戏音频</h1>
-<label><input id="continueVoice" type="checkbox" disabled> 无声台词续播</label>
-<label><input id="mute" type="checkbox" disabled> 静音当前游戏标签页</label>
-<label><input id="showPageControls" type="checkbox" checked disabled> 显示网页快捷按钮</label>
+<main>
+  <h1><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16q2 0 2 2v11q0 2-2 2h-9l-6 4v-4H4q-2 0-2-2V5q0-2 2-2Z"/><path d="M6 10h2m3 0h2m3 0h2"/></svg>剧情语音<img src="academy.jpg" alt=""></h1>
+  <label>无声台词续播<input id="continueVoice" type="checkbox" disabled></label>
+  <label>静音当前标签页<input id="mute" type="checkbox" disabled></label>
+  <label>显示网页快捷按钮<input id="showPageControls" type="checkbox" checked disabled></label>
+</main>
 <script src="popup.js" defer></script>
