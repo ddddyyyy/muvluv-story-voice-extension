@@ -10,7 +10,7 @@ A desktop Chrome extension for the browser version of Muv-Luv Girls Garden (ãƒžã
 
 You can toggle voice continuation in the extension popup. The bottom-right game controls and the popup's mute switch depend on the game page you open. Unrecognized audio also stops the previous voice line to prevent overlap.
 
-Voice continuation supports FANZA X game builds 64 and 65. A user confirmed voice continuation in-game on build 65.
+Version 0.5.1 discovers voice continuation paths at game load using audio function structure and call relationships, accommodating changes in function indices and byte addresses. Offline regressions pass using the actual WebAssembly files from FANZA X builds 64, 65, and 65_1. In-game audio on 65_1 is pending verification. Discovery took about 3 seconds in local offline tests. Structural changes to the audio logic that prevent a unique match disable continuation.
 
 ## Installation
 

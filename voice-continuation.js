@@ -81,32 +81,7 @@
       .map((match) => `wasm[${match[1]}]:${match[2]}`);
   }
 
-  const audioPaths = [
-    // FANZA X build 64, verified with episode 2 and 3 samples.
-    {
-      dispatch: "wasm[40604]:0xfbe581",
-      sharedStop: "wasm[167430]:0x3d17987",
-      voiceStop: "wasm[167436]:0x3d1a297",
-      callers: ["wasm[115371]:0x291bf48", "wasm[115371]:0x291c2b3"],
-      parent: "wasm[128189]:0x2f6f92a",
-      grandparent: "wasm[168576]:0x3dd3a0a",
-      dialogueVolume: ["wasm[167432]:0x3d18583", "wasm[67733]:0x17efa16"],
-      musicPlay: ["wasm[167422]:0x3d15e7f", "wasm[70173]:0x1898e41"],
-    },
-    // FANZA X build 65, matched against the WebAssembly function bodies and call table.
-    {
-      dispatch: "wasm[32248]:0xb6b8e9",
-      sharedStop: "wasm[140706]:0x34e9a0c",
-      voiceStop: "wasm[140712]:0x34ec31a",
-      callers: ["wasm[126515]:0x2d695c4", "wasm[126515]:0x2d6992f"],
-      parent: "wasm[130981]:0x2f7b379",
-      grandparent: "wasm[126444]:0x2d6249e",
-      dialogueVolume: ["wasm[140708]:0x34ea606", "wasm[138597]:0x34307b1"],
-      musicPlay: ["wasm[140698]:0x34e7f07", "wasm[62141]:0x13a2cca"],
-    },
-  ];
-
-  function lineAdvanceKind(frames) {
+  function lineAdvanceKind(frames, audioPaths) {
     for (const path of audioPaths) {
       const dispatch = frames.indexOf(path.dispatch);
       if (dispatch < 0) continue;
@@ -132,7 +107,7 @@
     return null;
   }
 
-  function wrapUnityVolume(original, channels) {
+  function wrapUnityVolume(original, channels, audioPaths) {
     return function unityAudioVolume(channelId) {
       const result = Reflect.apply(original, this, arguments);
       try {
@@ -152,7 +127,7 @@
     };
   }
 
-  function wrapUnityPlay(original, clips, channels) {
+  function wrapUnityPlay(original, clips, channels, audioPaths) {
     return function unityPlay(clipId, channelId) {
       const previousChannel = startingChannel;
       try {
@@ -169,13 +144,13 @@
     };
   }
 
-  function wrapUnityStop(original, channels) {
+  function wrapUnityStop(original, channels, audioPaths) {
     return function unityStop(channelId, delay) {
       const channel = channels.get(channelId);
       try {
         if (continueVoice) {
           const frames = callSite(unityStop);
-          const advance = lineAdvanceKind(frames);
+          const advance = lineAdvanceKind(frames, audioPaths);
           if (advance) {
             const source = channel?.playback?.source.deref();
             const kind = knownClipKind(channel, source);
@@ -212,7 +187,7 @@
     };
   }
 
-  function withUnityAudioImports(imports) {
+  function withUnityAudioImports(imports, audioPaths) {
     const envDescriptor = imports && Object.getOwnPropertyDescriptor(imports, "env");
     const env = envDescriptor?.value;
     if (!env) return imports;
@@ -227,9 +202,9 @@
       const descriptor = descriptors[name];
       if (typeof descriptor?.value === "function") descriptor.value = wrapper(descriptor.value);
     }
-    wrap("JS_Sound_SetVolume", (original) => wrapUnityVolume(original, channels));
-    wrap("JS_Sound_Play", (original) => wrapUnityPlay(original, clips, channels));
-    wrap("JS_Sound_Stop", (original) => wrapUnityStop(original, channels));
+    wrap("JS_Sound_SetVolume", (original) => wrapUnityVolume(original, channels, audioPaths));
+    wrap("JS_Sound_Play", (original) => wrapUnityPlay(original, clips, channels, audioPaths));
+    wrap("JS_Sound_Stop", (original) => wrapUnityStop(original, channels, audioPaths));
     wrap("JS_Sound_SetPaused", (original) => wrapUnityPause(original, channels));
     wrap("JS_Sound_Load", (original) => function (_ptr, byteLength, _decompress, soundType) {
       const clipId = Reflect.apply(original, this, arguments);
@@ -262,10 +237,31 @@
     const original = WebAssembly[method];
     if (typeof original !== "function") continue;
     WebAssembly[method] = function (...args) {
+      const audioPaths = [];
       try {
-        if (args.length >= 2) args[1] = withUnityAudioImports(args[1]);
+        const imports = args[1];
+        if (args.length >= 2) args[1] = withUnityAudioImports(imports, audioPaths);
+        if (args[1] !== imports) {
+          const discover = (bytes) => audioPaths.push(...resolveMuvluvAudioPaths(bytes));
+          if (method === "instantiateStreaming") {
+            return Promise.resolve(args[0]).then(response => {
+              let preparation;
+              try {
+                // Clone before the browser consumes the original response.
+                preparation = response.clone().arrayBuffer().then(discover).catch(() => {});
+              } catch {
+                // Native instantiation still reports invalid response errors.
+              }
+              args[0] = response;
+              const result = Reflect.apply(original, this, args);
+              return Promise.all([result, preparation]).then(([instance]) => instance);
+            });
+          } else {
+            discover(args[0]);
+          }
+        }
       } catch {
-        // Fall back to the original imports if the extension cannot wrap them.
+        // Unrecognized modules retain native playback with continuation disabled.
       }
       return Reflect.apply(original, this, args);
     };

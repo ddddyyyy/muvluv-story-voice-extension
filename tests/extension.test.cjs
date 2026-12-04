@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const extension = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(extension, file), "utf8");
 
-function load({ framesForImport }) {
+function load({ framesForImport, audioPaths, binary }) {
   class AudioNode extends EventTarget {
     connect(target) { return target; }
     disconnect() { this.disconnected = true; }
@@ -36,7 +36,7 @@ function load({ framesForImport }) {
     document, AudioNode, AudioBufferSourceNode, CustomEvent, performance,
     location: { pathname: "/Content/Atom" },
     WebAssembly: { instantiate: (_module, imports) => imports },
-    framesForImport,
+    framesForImport, resolveMuvluvAudioPaths: () => audioPaths, atob,
   });
   vm.runInContext(`
     Error.captureStackTrace = (target, wrapper) => {
@@ -53,6 +53,10 @@ function load({ framesForImport }) {
       },
     },
   });
+  if (binary) {
+    vm.runInContext(read("audio-paths.js"), page);
+    vm.runInContext(read("audio-resolver.js"), page);
+  }
   vm.runInContext(read("voice-continuation.js"), page);
   vm.runInContext(read("bridge.js"), isolated);
 
@@ -63,7 +67,8 @@ function load({ framesForImport }) {
     },
     instantiateUnity(imports) {
       page.fixtureImports = imports;
-      return vm.runInContext("WebAssembly.instantiate(undefined, fixtureImports)", page);
+      page.fixtureBinary = binary;
+      return vm.runInContext("WebAssembly.instantiate(fixtureBinary, fixtureImports)", page);
     },
   };
 }
@@ -101,13 +106,27 @@ const buildPaths = {
       "wasm[130981]:0x2f7b379", "wasm[126444]:0x2d6249e"],
     musicPlay: ["wasm[140698]:0x34e7f07", "wasm[62141]:0x13a2cca"],
   },
+  "65_1": {
+    sharedAdvance: ["wasm[68391]:0x16cf36c", "wasm[131235]:0x2ce7c8c", "wasm[121008]:0x28ed47a",
+      "wasm[158540]:0x39b768c", "wasm[120937]:0x28e6352"],
+    voiceAdvance: ["wasm[68391]:0x16cf36c", "wasm[131241]:0x2cea598", "wasm[121008]:0x28ed7e5",
+      "wasm[158540]:0x39b768c", "wasm[120937]:0x28e6352"],
+    musicPlay: ["wasm[131227]:0x2ce618b", "wasm[99282]:0x20b22c4"],
+  },
 };
 
 for (const [build, { sharedAdvance, voiceAdvance, musicPlay }] of Object.entries(buildPaths)) {
   test(`continues, hands off, and clears dialogue on build ${build}`, () => {
     let frames = [];
     const { AudioBufferSourceNode, GainNode, AudioDestinationNode, instantiateUnity, setContinuation } =
-      load({ framesForImport: () => frames });
+      load({ framesForImport: () => frames,
+        binary: process.env.MUVLUV_WASM_FIXTURES && fs.readFileSync(path.join(process.env.MUVLUV_WASM_FIXTURES,
+          ({64: "WebGL.wasm", 65: "current.wasm", "65_1": "dec5.wasm"})[build])),
+        audioPaths: [{
+        dispatch: sharedAdvance[0], sharedStop: sharedAdvance[1], voiceStop: voiceAdvance[1],
+        callers: [sharedAdvance[2], voiceAdvance[2]], parent: sharedAdvance[3], grandparent: sharedAdvance[4],
+        dialogueVolume: ["unused-volume-path"], musicPlay,
+      }] });
     const created = [];
     const originals = new Map();
     const clipIds = new Map([[34283, 1], [7144, 2], [778147, 3], [130000, 4]]);
@@ -215,4 +234,30 @@ test("manifest references existing files and injects voice continuation into the
     ...main.js, ...isolated.js, ...pageControls.js]) {
     assert.ok(read(file).length > 0);
   }
+});
+
+test("streaming discovery clones the response before native compilation consumes it", async () => {
+  let discovered = false;
+  const expected = { instance: {} };
+  const page = vm.createContext({
+    location: { pathname: "/Content/Atom" }, document: new EventTarget(),
+    resolveMuvluvAudioPaths(bytes) {
+      assert.equal(bytes.byteLength, 4);
+      discovered = true;
+      return [];
+    },
+    WebAssembly: {
+      async instantiateStreaming(response) {
+        await response.arrayBuffer();
+        return expected;
+      },
+    },
+  });
+  vm.runInContext(read("voice-continuation.js"), page);
+  page.response = new Response(new Uint8Array([0, 97, 115, 109]));
+  page.imports = { env: { JS_Sound_Play() {}, JS_Sound_Stop() {} } };
+  const result = await vm.runInContext("WebAssembly.instantiateStreaming(response, imports)", page);
+  assert.equal(result, expected);
+  assert.equal(discovered, true);
+  assert.equal(page.response.bodyUsed, true);
 });

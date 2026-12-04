@@ -37,6 +37,8 @@ jobs:
             bridge.js \
             page-controls.js \
             tab-audio.js \
+            audio-paths.js \
+            audio-resolver.js \
             voice-continuation.js \
             popup.html \
             popup.js
