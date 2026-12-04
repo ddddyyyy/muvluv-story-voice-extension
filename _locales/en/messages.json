@@ -1,0 +1,56 @@
+{
+  "uiLocale": {
+    "message": "en"
+  },
+  "extensionName": {
+    "message": "Muv-Luv Story Voice"
+  },
+  "extensionDescription": {
+    "message": "Keep story voice playing across unvoiced lines and mute the Muv-Luv Girls Garden tab."
+  },
+  "popupHeading": {
+    "message": "Story Voice"
+  },
+  "continuePreference": {
+    "message": "Continue voice on unvoiced lines"
+  },
+  "mutePreference": {
+    "message": "Mute the current game tab"
+  },
+  "showControlsPreference": {
+    "message": "Show in-page audio buttons"
+  },
+  "muteGameRequired": {
+    "message": "Open the FANZA X game page and try again."
+  },
+  "pageControlGroup": {
+    "message": "Game audio controls"
+  },
+  "pageContinueLabel": {
+    "message": "Continue voice on unvoiced lines"
+  },
+  "pageContinueOn": {
+    "message": "Voice: On"
+  },
+  "pageContinueOff": {
+    "message": "Voice: Off"
+  },
+  "pageContinueError": {
+    "message": "Could not read the voice setting. Refresh the page."
+  },
+  "pageMuteLabel": {
+    "message": "Mute this game tab"
+  },
+  "pageMute": {
+    "message": "Mute"
+  },
+  "pageMuted": {
+    "message": "Muted"
+  },
+  "pageMuteError": {
+    "message": "Could not change tab mute. Refresh the page."
+  },
+  "pageContinueSaveError": {
+    "message": "Could not save the voice setting. Try again."
+  }
+}

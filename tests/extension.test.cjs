@@ -276,3 +276,30 @@ test("streaming discovery clones the response before native compilation consumes
   assert.equal(discovered, true);
   assert.equal(page.response.bodyUsed, true);
 });
+
+test("all UI locales have complete messages, with English as the Chrome fallback", () => {
+  const manifest = JSON.parse(read("manifest.json"));
+  assert.equal(manifest.default_locale, "en");
+  const locales = fs.readdirSync(path.join(extension, "_locales")).sort();
+  assert.deepEqual(locales, ["en", "ja", "ko", "zh_CN", "zh_TW"]);
+  const catalog = (locale) => JSON.parse(read(`_locales/${locale}/messages.json`));
+  const english = catalog("en");
+  const from = (text, regex) => Array.from(text.matchAll(regex), match => match[1]);
+  const keys = new Set([
+    ...from(JSON.stringify(manifest), /__MSG_(\w+)__/g),
+    ...from(read("popup.html"), /data-i18n="(\w+)"/g),
+    ...from(read("popup.js") + read("page-controls.js"), /message\("(\w+)"\)/g),
+    ...from(read("page-controls.js"), /message\(\w+ \? "(\w+)"/g),
+    ...from(read("page-controls.js"), /message\(\w+ \? "\w+" : "(\w+)"/g),
+  ]);
+  assert.deepEqual(Object.keys(english).sort(), [...keys].sort());
+  for (const locale of locales) {
+    const messages = catalog(locale);
+    assert.deepEqual(Object.keys(messages).sort(), [...keys].sort());
+    assert.equal(messages.uiLocale.message, locale.replace("_", "-"));
+    for (const key of keys) {
+      assert.equal(typeof messages[key].message, "string");
+      assert.ok(messages[key].message.trim(), `${locale}/${key}`);
+    }
+  }
+});
