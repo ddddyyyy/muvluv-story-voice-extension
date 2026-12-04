@@ -236,6 +236,21 @@ test("manifest references existing files and injects voice continuation into the
   }
 });
 
+test("manifest and toolbar use PNG icons at their declared sizes", () => {
+  const { icons, action } = JSON.parse(read("manifest.json"));
+  for (const [map, expected] of [[icons, ["16", "32", "48", "128"]], [action.default_icon, ["16", "24", "32"]]]) {
+    assert.deepEqual(Object.keys(map), expected);
+    for (const [size, file] of Object.entries(map)) {
+      assert.equal(path.extname(file), ".png");
+      const bytes = fs.readFileSync(path.join(extension, file));
+      assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+      assert.equal(bytes.toString("ascii", 12, 16), "IHDR");
+      assert.equal(bytes.readUInt32BE(16), Number(size));
+      assert.equal(bytes.readUInt32BE(20), Number(size));
+    }
+  }
+});
+
 test("streaming discovery clones the response before native compilation consumes it", async () => {
   let discovered = false;
   const expected = { instance: {} };
