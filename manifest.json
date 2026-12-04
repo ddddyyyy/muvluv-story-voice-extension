@@ -6,7 +6,20 @@
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
   "background": { "service_worker": "tab-audio.js" },
-  "action": { "default_popup": "popup.html" },
+  "icons": {
+    "16": "icons/meru-16.png",
+    "32": "icons/meru-32.png",
+    "48": "icons/meru-48.png",
+    "128": "icons/meru-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/meru-16.png",
+      "24": "icons/meru-24.png",
+      "32": "icons/meru-32.png"
+    }
+  },
   "content_scripts": [
     {
       "matches": ["https://api-game.muvluv-girls-garden.com/Content/Atom*"],
