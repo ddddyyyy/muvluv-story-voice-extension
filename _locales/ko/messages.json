@@ -12,7 +12,7 @@
     "message": "스토리 음성"
   },
   "continuePreference": {
-    "message": "음성 없는 대사에서도 이전 음성 이어 재생"
+    "message": "이전 스토리 음성 이어 재생"
   },
   "mutePreference": {
     "message": "현재 게임 탭 음소거"

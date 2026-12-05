@@ -12,7 +12,7 @@
     "message": "Story Voice"
   },
   "continuePreference": {
-    "message": "Continue voice on unvoiced lines"
+    "message": "Keep story voices playing"
   },
   "mutePreference": {
     "message": "Mute the current game tab"
