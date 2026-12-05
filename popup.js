@@ -1,5 +1,11 @@
 "use strict";
 
+const message = key => chrome.i18n.getMessage(key);
+document.documentElement.lang = message("uiLocale");
+for (const element of document.querySelectorAll("[data-i18n]")) {
+  element.textContent = message(element.dataset.i18n);
+}
+
 const elements = {
   continueVoice: document.getElementById("continueVoice"),
   mute: document.getElementById("mute"),
@@ -38,9 +44,10 @@ async function requestMute(muted) {
     const result = await chrome.tabs.sendMessage(tab.id, { type: "popup-game-audio", muted }, { frameId: 0 });
     if (typeof result?.muted !== "boolean") throw new Error();
     tabMuted = result.muted;
+    elements.mute.removeAttribute("title");
     elements.mute.disabled = false;
   } catch {
-    elements.mute.title = "请打开 FANZA X 游戏页后重试。";
+    elements.mute.title = message("muteGameRequired");
   }
   elements.mute.checked = tabMuted;
 }

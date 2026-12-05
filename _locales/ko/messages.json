@@ -1,0 +1,56 @@
+{
+  "uiLocale": {
+    "message": "ko"
+  },
+  "extensionName": {
+    "message": "Muv-Luv 스토리 음성"
+  },
+  "extensionDescription": {
+    "message": "무브러브 걸즈 가든에서 음성이 없는 대사에도 이전 음성을 이어 재생하고 게임 탭을 음소거합니다."
+  },
+  "popupHeading": {
+    "message": "스토리 음성"
+  },
+  "continuePreference": {
+    "message": "음성 없는 대사에서도 이전 음성 이어 재생"
+  },
+  "mutePreference": {
+    "message": "현재 게임 탭 음소거"
+  },
+  "showControlsPreference": {
+    "message": "게임 화면에 음성 버튼 표시"
+  },
+  "muteGameRequired": {
+    "message": "FANZA X 게임 페이지를 열고 다시 시도해 주세요."
+  },
+  "pageControlGroup": {
+    "message": "게임 음성 설정"
+  },
+  "pageContinueLabel": {
+    "message": "음성 없는 대사에서도 이전 음성 이어 재생"
+  },
+  "pageContinueOn": {
+    "message": "이어 재생: 켜짐"
+  },
+  "pageContinueOff": {
+    "message": "이어 재생: 꺼짐"
+  },
+  "pageContinueError": {
+    "message": "이어 재생 설정을 읽을 수 없습니다. 페이지를 새로고침해 주세요."
+  },
+  "pageMuteLabel": {
+    "message": "이 게임 탭 음소거"
+  },
+  "pageMute": {
+    "message": "음소거"
+  },
+  "pageMuted": {
+    "message": "음소거됨"
+  },
+  "pageMuteError": {
+    "message": "음소거를 변경할 수 없습니다. 페이지를 새로고침해 주세요."
+  },
+  "pageContinueSaveError": {
+    "message": "이어 재생 설정을 저장할 수 없습니다. 다시 시도해 주세요."
+  }
+}

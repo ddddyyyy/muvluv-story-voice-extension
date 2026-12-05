@@ -1,0 +1,56 @@
+{
+  "uiLocale": {
+    "message": "zh-TW"
+  },
+  "extensionName": {
+    "message": "MuvLuv 劇情語音助手"
+  },
+  "extensionDescription": {
+    "message": "在少女庭園網頁上切換劇情語音續播和分頁靜音。"
+  },
+  "popupHeading": {
+    "message": "劇情語音"
+  },
+  "continuePreference": {
+    "message": "無聲台詞續播"
+  },
+  "mutePreference": {
+    "message": "將目前遊戲分頁靜音"
+  },
+  "showControlsPreference": {
+    "message": "顯示網頁快捷按鈕"
+  },
+  "muteGameRequired": {
+    "message": "請開啟 FANZA X 遊戲頁面後再試。"
+  },
+  "pageControlGroup": {
+    "message": "遊戲音訊快捷控制"
+  },
+  "pageContinueLabel": {
+    "message": "無聲台詞續播"
+  },
+  "pageContinueOn": {
+    "message": "續播：開"
+  },
+  "pageContinueOff": {
+    "message": "續播：關"
+  },
+  "pageContinueError": {
+    "message": "無法讀取續播設定，請重新整理頁面。"
+  },
+  "pageMuteLabel": {
+    "message": "將此遊戲分頁靜音"
+  },
+  "pageMute": {
+    "message": "靜音"
+  },
+  "pageMuted": {
+    "message": "已靜音"
+  },
+  "pageMuteError": {
+    "message": "無法切換靜音，請重新整理頁面。"
+  },
+  "pageContinueSaveError": {
+    "message": "無法儲存續播設定，請再試一次。"
+  }
+}

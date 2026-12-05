@@ -3,27 +3,38 @@
 
   if (!/^\/game\/muvluv_ggx_538269\/?$/.test(location.pathname)) return;
 
+  const message = key => chrome.i18n.getMessage(key);
   const host = document.createElement("muvluv-audio-controls");
   const shadow = host.attachShadow({ mode: "closed" });
   shadow.innerHTML = `
     <style>
-      :host { all: initial; position: fixed; right: 14px; bottom: 14px; z-index: 2147483647; }
-      div { display: flex; gap: 6px; }
-      button { display: inline-flex; gap: 4px; align-items: center; padding: 5px 8px;
+      :host { all: initial; position: fixed; right: 14px; bottom: 14px; max-width: calc(100vw - 28px); z-index: 2147483647; }
+      div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+      span { min-width: 0; overflow-wrap: anywhere; }
+      button { display: inline-flex; gap: 4px; align-items: center; max-width: 100%; padding: 5px 8px;
+        box-sizing: border-box; text-align: start;
         border: 1px solid #b1bed6; border-radius: 7px; background: #fffffff2;
         box-shadow: 1px 2px #ed96c1, 0 2px 5px #233b6133; color: #36475e;
         font: 600 12px/1.35 system-ui, sans-serif; cursor: pointer; }
-      svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+      svg { flex: 0 0 14px; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
       button[aria-pressed="true"] { color: #0067ae; border-color: #77bced; }
       button:hover:not(:disabled) { background: #e9f6ff; }
       button:focus-visible { outline: 2px solid #007cca; outline-offset: 2px; }
       button:disabled { opacity: .65; cursor: default; }
     </style>
-    <div role="group" aria-label="游戏音频快捷控制">
-      <button type="button" disabled aria-label="无声台词续播" title="无声台词续播"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 3 12 7-12 7Z"/></svg><span>续播</span></button>
-      <button type="button" disabled aria-label="一键静音" title="切换此游戏标签页的声音"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2Zm12 1 4 4m0-4-4 4"/></svg><span>静音</span></button>
+    <div role="group">
+      <button type="button" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 3 12 7-12 7Z"/></svg><span></span></button>
+      <button type="button" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2Zm12 1 4 4m0-4-4 4"/></svg><span></span></button>
     </div>`;
+  const group = shadow.querySelector('[role="group"]');
+  group.lang = message("uiLocale");
+  group.setAttribute("aria-label", message("pageControlGroup"));
   const [continuation, mute] = shadow.querySelectorAll("button");
+  continuation.setAttribute("aria-label", message("pageContinueLabel"));
+  mute.setAttribute("aria-label", message("pageMuteLabel"));
+  showContinuation(true);
+  mute.querySelector("span").textContent = message("pageMute");
+  mute.title = message("pageMuteLabel");
   function showPageControls(enabled) {
     if (!enabled) host.remove();
     else if (!host.isConnected) document.body.append(host);
@@ -31,14 +42,14 @@
 
   function showContinuation(enabled) {
     continuation.setAttribute("aria-pressed", enabled);
-    continuation.querySelector("span").textContent = enabled ? "续播：开" : "续播：关";
-    continuation.title = "无声台词续播";
+    continuation.querySelector("span").textContent = message(enabled ? "pageContinueOn" : "pageContinueOff");
+    continuation.title = message("pageContinueLabel");
   }
 
   function showMute(muted) {
     mute.setAttribute("aria-pressed", muted);
-    mute.querySelector("span").textContent = muted ? "已静音" : "静音";
-    mute.title = "切换此游戏标签页的声音";
+    mute.querySelector("span").textContent = message(muted ? "pageMuted" : "pageMute");
+    mute.title = message("pageMuteLabel");
     mute.disabled = false;
   }
 
@@ -51,14 +62,14 @@
     showPageControls(visible !== false);
     showContinuation(continueVoice !== false);
     continuation.disabled = false;
-  }).catch(() => { continuation.title = "无法读取续播设置，请刷新页面。"; });
+  }).catch(() => { continuation.title = message("pageContinueError"); });
   continuation.addEventListener("click", async (event) => {
     if (!event.isTrusted) return;
     continuation.disabled = true;
     try {
       await chrome.storage.local.set({ continueVoice: continuation.getAttribute("aria-pressed") !== "true" });
     } catch {
-      continuation.title = "无法保存续播设置，请重试。";
+      continuation.title = message("pageContinueSaveError");
     } finally {
       continuation.disabled = false;
     }
@@ -70,7 +81,7 @@
       if (typeof result?.muted !== "boolean") throw new Error();
       showMute(result.muted);
     } catch {
-      mute.title = "无法切换静音，请刷新页面。";
+      mute.title = message("pageMuteError");
       mute.disabled = !mute.hasAttribute("aria-pressed");
     }
   }

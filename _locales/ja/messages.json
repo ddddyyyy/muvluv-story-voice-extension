@@ -1,0 +1,56 @@
+{
+  "uiLocale": {
+    "message": "ja"
+  },
+  "extensionName": {
+    "message": "Muv-Luv ストーリーボイス"
+  },
+  "extensionDescription": {
+    "message": "マブラヴ ガールズガーデンのストーリーボイスの継続再生と、ゲームタブのミュートを切り替えます。"
+  },
+  "popupHeading": {
+    "message": "ストーリーボイス"
+  },
+  "continuePreference": {
+    "message": "ボイスなしの台詞でも再生を続ける"
+  },
+  "mutePreference": {
+    "message": "現在のゲームタブをミュート"
+  },
+  "showControlsPreference": {
+    "message": "ゲーム画面に操作ボタンを表示"
+  },
+  "muteGameRequired": {
+    "message": "FANZA X のゲームページを開いてからお試しください。"
+  },
+  "pageControlGroup": {
+    "message": "ゲームの音声操作"
+  },
+  "pageContinueLabel": {
+    "message": "ボイスなしの台詞でも再生を続ける"
+  },
+  "pageContinueOn": {
+    "message": "続けて再生：オン"
+  },
+  "pageContinueOff": {
+    "message": "続けて再生：オフ"
+  },
+  "pageContinueError": {
+    "message": "再生設定を取得できません。ページを再読み込みしてください。"
+  },
+  "pageMuteLabel": {
+    "message": "このゲームタブをミュート"
+  },
+  "pageMute": {
+    "message": "ミュート"
+  },
+  "pageMuted": {
+    "message": "ミュート中"
+  },
+  "pageMuteError": {
+    "message": "ミュートを切り替えられません。ページを再読み込みしてください。"
+  },
+  "pageContinueSaveError": {
+    "message": "再生設定を保存できません。もう一度お試しください。"
+  }
+}
