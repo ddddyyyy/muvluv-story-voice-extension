@@ -1,0 +1,56 @@
+{
+  "uiLocale": {
+    "message": "zh-CN"
+  },
+  "extensionName": {
+    "message": "MuvLuv 剧情语音助手"
+  },
+  "extensionDescription": {
+    "message": "在少女庭园网页上切换剧情语音续播和标签页静音。"
+  },
+  "popupHeading": {
+    "message": "剧情语音"
+  },
+  "continuePreference": {
+    "message": "无声台词续播"
+  },
+  "mutePreference": {
+    "message": "静音当前游戏标签页"
+  },
+  "showControlsPreference": {
+    "message": "显示网页快捷按钮"
+  },
+  "muteGameRequired": {
+    "message": "请打开 FANZA X 游戏页后重试。"
+  },
+  "pageControlGroup": {
+    "message": "游戏音频快捷控制"
+  },
+  "pageContinueLabel": {
+    "message": "无声台词续播"
+  },
+  "pageContinueOn": {
+    "message": "续播：开"
+  },
+  "pageContinueOff": {
+    "message": "续播：关"
+  },
+  "pageContinueError": {
+    "message": "无法读取续播设置，请刷新页面。"
+  },
+  "pageMuteLabel": {
+    "message": "静音此游戏标签页"
+  },
+  "pageMute": {
+    "message": "静音"
+  },
+  "pageMuted": {
+    "message": "已静音"
+  },
+  "pageMuteError": {
+    "message": "无法切换静音，请刷新页面。"
+  },
+  "pageContinueSaveError": {
+    "message": "无法保存续播设置，请重试。"
+  }
+}

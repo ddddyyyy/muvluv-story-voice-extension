@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "MuvLuv 剧情语音助手",
+  "name": "__MSG_extensionName__",
+  "default_locale": "en",
   "version": "0.5.1",
-  "description": "在少女花园网页上快捷切换剧情语音续播和整页静音。",
+  "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
   "background": { "service_worker": "tab-audio.js" },
@@ -14,6 +15,7 @@
   },
   "action": {
     "default_popup": "popup.html",
+    "default_title": "__MSG_extensionName__",
     "default_icon": {
       "16": "icons/meru-16.png",
       "24": "icons/meru-24.png",
