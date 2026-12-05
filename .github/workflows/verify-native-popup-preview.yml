@@ -1,0 +1,26 @@
+name: Verify native extension popup
+
+on:
+  push:
+    branches:
+      - feat/localize-extension-ui
+
+permissions:
+  contents: read
+
+jobs:
+  native-popup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node --test tests/extension.test.cjs
+      - name: Test actual Chrome action popup in five languages and fallback
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 2 \
+            https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.107/linux64/chrome-linux64.zip \
+            -o "$RUNNER_TEMP/chrome.zip"
+          unzip -q "$RUNNER_TEMP/chrome.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/chrome-linux64/chrome" --version
+          xvfb-run -a -s '-screen 0 1280x960x24' node tests/native-popup-preview.cjs "$RUNNER_TEMP/chrome-linux64/chrome"
