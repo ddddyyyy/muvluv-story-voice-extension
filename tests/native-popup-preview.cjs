@@ -56,7 +56,11 @@ async function verify(requested, expected, ext) {
       if(v.exceptionDetails)throw Error(v.exceptionDetails.exception?.description??v.exceptionDetails.text);
       return v.result.value;
     };
-    const session=await attach(worker);
+    const extensionUrl=worker.url.replace("tab-audio.js","popup.html");
+    const {targetId}=await cdp.send("Target.createTarget",{url:extensionUrl+"?test=launcher",background:false});
+    const session=await attach({targetId});
+    await cdp.send("Page.bringToFront",{},session);
+    await wait(()=>evalAt(session,"typeof chrome !== 'undefined' && typeof chrome.action?.openPopup === 'function'"),"extension launcher ready");
     await evalAt(session,"chrome.action.openPopup()");
     const popup=await wait(()=>find(t=>t.url===worker.url.replace("tab-audio.js","popup.html")),"actual Chrome toolbar popup");
     const popupSession=await attach(popup);
