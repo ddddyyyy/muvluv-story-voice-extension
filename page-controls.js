@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  if (!/^\/game\/muvluv_ggx_538269\/?$/.test(location.pathname)) return;
+  if (!/^\/game\/(?:muvluv_ggx_538269|muvluv_gg_879524)\/?$/.test(location.pathname)) return;
 
   const message = key => chrome.i18n.getMessage(key);
   const host = document.createElement("muvluv-audio-controls");

@@ -303,3 +303,36 @@ test("all UI locales have complete messages, with English as the Chrome fallback
     }
   }
 });
+
+test('tab mute accepts both official editions and rejects unrelated senders', async () => {
+  const manifest = JSON.parse(read('manifest.json'));
+  assert.deepEqual(manifest.content_scripts[2].matches, [
+    'https://play.games.dmm.co.jp/game/muvluv_ggx_538269*',
+    'https://play.games.dmm.com/game/muvluv_gg_879524*',
+  ]);
+  let listener;
+  const calls = [];
+  const sandbox = vm.createContext({ chrome: {
+    runtime: { id: 'test-id', onMessage: { addListener(fn) { listener = fn; } } },
+    tabs: {
+      update: async (id, options) => { calls.push([id, options.muted]); return {mutedInfo:{muted:options.muted}}; },
+      onUpdated: {addListener() {}},
+    },
+  }});
+  vm.runInContext(read('tab-audio.js'), sandbox);
+  for (const url of [
+    'https://play.games.dmm.co.jp/game/muvluv_ggx_538269',
+    'https://play.games.dmm.com/game/muvluv_gg_879524?source=test',
+  ]) {
+    const sender = {id:'test-id',frameId:0,url,tab:{id:42}};
+    await new Promise(resolve => assert.equal(listener({type:'game-audio',muted:true},sender,resolve),true));
+  }
+  assert.equal(calls.length,2);
+  for (const sender of [
+    {id:'test-id',frameId:0,url:'https://example.com/game/muvluv_gg_879524',tab:{id:42}},
+    {id:'test-id',frameId:0,url:'https://play.games.dmm.com/game/muvluv_gg_879524fake',tab:{id:42}},
+    {id:'other',frameId:0,url:'https://play.games.dmm.com/game/muvluv_gg_879524',tab:{id:42}},
+    {id:'test-id',frameId:1,url:'https://play.games.dmm.com/game/muvluv_gg_879524',tab:{id:42}},
+  ]) assert.equal(listener({type:'game-audio',muted:true},sender,()=>{}),undefined);
+  assert.equal(calls.length,2);
+});

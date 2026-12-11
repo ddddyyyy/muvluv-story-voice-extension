@@ -27,3 +27,5 @@ Option 2: Use the source code
 2. As above, load the folder containing `manifest.json`.
 
 Then open or refresh the game page. After updating the extension, reload it from `chrome://extensions` and refresh the game page.
+
+Version 0.5.4 enables page controls and tab mute on both Japanese PC endpoints (FANZA and all-ages). Game URL and sender validation remain restricted to these endpoints. URL and messaging tests cover both; a full all-ages story session is pending live validation.

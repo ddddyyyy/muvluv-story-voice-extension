@@ -2,7 +2,7 @@
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || message?.type !== "game-audio"
-    || !/^https:\/\/play\.games\.dmm\.co\.jp\/game\/muvluv_ggx_538269\/?(?:[?#]|$)/.test(sender.url ?? "")
+    || !/^https:\/\/(?:play\.games\.dmm\.co\.jp\/game\/muvluv_ggx_538269|play\.games\.dmm\.com\/game\/muvluv_gg_879524)\/?(?:[?#]|$)/.test(sender.url ?? "")
     || !Number.isInteger(sender.tab?.id)
     || (message.muted !== undefined && typeof message.muted !== "boolean")) return;
 

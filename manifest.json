@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
   "default_locale": "en",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
@@ -37,7 +37,7 @@
       "js": ["bridge.js"]
     },
     {
-      "matches": ["https://play.games.dmm.co.jp/game/muvluv_ggx_538269*"],
+      "matches": ["https://play.games.dmm.co.jp/game/muvluv_ggx_538269*", "https://play.games.dmm.com/game/muvluv_gg_879524*"],
       "run_at": "document_idle",
       "js": ["page-controls.js"]
     }
